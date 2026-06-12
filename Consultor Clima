@@ -1,0 +1,45 @@
+import requests
+
+class BuscadorClima:
+    def __init__(self):
+        # Usamos una API pública que no requiere registro para facilitar la prueba
+        self.base_url = "https://wttr.in/{}?format=j1"
+
+    def obtener_clima(self, ciudad):
+        print(f"\n🔍 Buscando datos meteorológicos para '{ciudad}'...")
+        try:
+            url = self.base_url.format(ciudad)
+            respuesta = requests.get(url, timeout=10)
+            
+            # Si la respuesta es exitosa (Código HTTP 200)
+            if respuesta.status_code == 200:
+                datos = respuesta.json()
+                
+                # Extraer información del JSON de la API
+                condicion_actual = datos['current_condition'][0]
+                temp_c = condicion_actual['temp_C']
+                humedad = condicion_actual['humidity']
+                descripcion = condicion_actual['lang_es'][0]['value'] if 'lang_es' in condicion_actual else condicion_actual['weatherDesc'][0]['value']
+                
+                print("\n" + "☀️" * 15)
+                print(f"Resultados para: {ciudad.upper()}")
+                print(f"Temperatura: {temp_c}°C")
+                print(f"Humedad: {humedad}%")
+                print(f"Estado: {descripcion.capitalize()}")
+                print("☀️" * 15)
+            else:
+                print("❌ No se pudo encontrar la ciudad o el servicio no está disponible.")
+                
+        except requests.exceptions.ConnectionError:
+            print("❌ Error de conexión: Verifica tu internet.")
+        except Exception as e:
+            print(f"❌ Ocurrió un error inesperado: {e}")
+
+if __name__ == "__main__":
+    buscador = BuscadorClima()
+    while True:
+        ciudad = input("\nEscribe el nombre de una ciudad (o 'salir'): ").strip()
+        if ciudad.lower() == 'salir':
+            break
+        if ciudad:
+            buscador.obtener_clima(ciudad)
